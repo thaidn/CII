@@ -59,10 +59,15 @@ void Array_resize(T array, int length) {
 	assert(length >= 0);
 	if (length == 0)
 		FREE(array->array);
-	else if (array->length == 0)
+	else if (array->length == 0) {
+		/* Check for integer overflow */
+		assert(length <= INT_MAX / array->size);
 		array->array = ALLOC(length*array->size);
-	else
+	} else {
+		/* Check for integer overflow */
+		assert(length <= INT_MAX / array->size);
 		RESIZE(array->array, length*array->size);
+	}
 	array->length = length;
 }
 T Array_copy(T array, int length) {
@@ -71,12 +76,17 @@ T Array_copy(T array, int length) {
 	assert(length >= 0);
 	copy = Array_new(length, array->size);
 	if (copy->length >= array->length
-	&& array->length > 0)
+	&& array->length > 0) {
+		/* Check for integer overflow - should be safe if Array_new succeeded */
+		assert(array->length <= INT_MAX / array->size);
 		memcpy(copy->array, array->array,
 			array->length*array->size);
-	else if (array->length > copy->length
-	&& copy->length > 0)
+	} else if (array->length > copy->length
+	&& copy->length > 0) {
+		/* Check for integer overflow - should be safe if Array_new succeeded */
+		assert(copy->length <= INT_MAX / array->size);
 		memcpy(copy->array, array->array,
 			copy->length*array->size);
+	}
 	return copy;
 }
