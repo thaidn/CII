@@ -120,6 +120,13 @@ void *Arena_calloc(T arena, long count, long nbytes,
    void *ptr;
    
    assert(count > 0);
+   /* Check for integer overflow in count*nbytes */
+   if (nbytes > 0 && count > LONG_MAX / nbytes) {
+      if (file == NULL)
+         RAISE(Arena_Failed);
+      else
+         Except_raise(&Arena_Failed, file, line);
+   }
    ptr = Arena_alloc(arena, count*nbytes, file, line);
    memset(ptr, '\0', count*nbytes);
    return ptr;

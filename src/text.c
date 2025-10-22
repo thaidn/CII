@@ -108,6 +108,8 @@ T Text_dup(T s, int n) {
 	{
 		T text;
 		char *p;
+		/* Check for integer overflow in n*s.len */
+		assert(s.len == 0 || n <= INT_MAX / s.len);
 		text.len = n*s.len;
 		if (isatend(s, text.len - s.len)) {
 			text.str = s.str;
